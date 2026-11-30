@@ -167,12 +167,26 @@ export function Logo({ inverted = false, size = 84 }: LogoProps) {
     }
   }, [])
 
-  const play = useCallback(() => {
+  // ---- Motion controller ----
+  // `pos` is how far the reel has turned/fed (track units). 0 = plain ring; outDistance = full line.
+  type Geo = {
+    place: (v: number) => void
+    outDistance: number
+    align: number
+    feed: number
+    theta0: number
+    outAt: (t: number) => number
+  }
+  const geo = useRef<Geo | null>(null)
+  const pos = useRef(0)
+  const raf = useRef(0)
+  const hovering = useRef(false)
+  const holdTimer = useRef(0)
+
+  const setup = useCallback((): Geo | null => {
     const ringEl = spinRef.current
-    const overlay = overlayRef.current
     const track = trackRef.current
-    if (running.current || reduce || !glyphs || !ringEl || !overlay || !track) return
-    running.current = true
+    if (!glyphs || !ringEl || !track) return null
 
     const curveLen = (() => {
       // length of the curve part of the exit track, up to where the straight line begins
@@ -240,7 +254,9 @@ export function Logo({ inverted = false, size = 84 }: LogoProps) {
         const pt = pointAt(travelled < align || q < C ? modC(q) : q)
         const grow = 1 + (stretch - 1) * smooth(clamp01(pt.beyond / 18))
         if (g.dot) {
-          el.setAttribute('transform', `translate(${pt.x} ${pt.y}) scale(${grow})`)
+          // on the line, lift the dot to the middle of the capitals (on the ring it sits on the baseline)
+          const lift = 2.9 * grow * smooth(clamp01(pt.beyond / 18))
+          el.setAttribute('transform', `translate(${pt.x} ${pt.y - lift}) scale(${grow})`)
           if (g.fades) el.setAttribute('opacity', String(1 - clamp01(pt.beyond / 14)))
         } else {
           el.setAttribute('transform', `translate(${pt.x} ${pt.y}) rotate(${pt.a}) scale(${grow})`)
@@ -248,55 +264,123 @@ export function Logo({ inverted = false, size = 84 }: LogoProps) {
       })
     }
 
-    place(0)
-    overlay.style.visibility = 'visible'
-    ringEl.style.opacity = '0'
-
     // Start at the speed the ring is already spinning, so there is no stop before it speeds up.
     // (A plain ease-in starts from zero speed, which reads as a little freeze.)
     const spinSpeed = C / SPIN_PERIOD_MS // track units per ms of the normal CSS spin
     const outAt = (t: number) => {
-      const u = t / OUT_MS
+      const u = clamp01(t / OUT_MS)
       return outDistance * easeInOutSoft(u) + spinSpeed * OUT_MS * u * (1 - u) ** 2
     }
 
-    const backStart = OUT_MS + HOLD_MS
-    const end = backStart + BACK_MS
-    const start = performance.now()
-    const tick = (stamp: number) => {
-      const t = stamp - start
-      if (t >= end) {
-        // hand back to the CSS spin at the angle the reel stopped at
-        const anim = spinAnimation(ringEl)
-        const stopped = theta0 + (align / C) * 360
-        if (anim) anim.currentTime = ((((stopped % 360) + 360) % 360) / 360) * SPIN_PERIOD_MS
-        ringEl.style.opacity = '1'
-        overlay.style.visibility = 'hidden'
-        running.current = false
-        return
-      }
-      const travelled =
-        t < OUT_MS
-          ? outAt(t)
-          : t < backStart
-            ? outDistance
-            : outDistance - feed * easeInOutSoft((t - backStart) / BACK_MS) // wind back in, first N first
-      place(travelled)
-      requestAnimationFrame(tick)
+    return { place, outDistance, align, feed, theta0, outAt }
+  }, [glyphs])
+
+  // Back to the plain spinning ring, picking up at the angle the reel stopped at.
+  const finish = useCallback(() => {
+    const ringEl = spinRef.current
+    const overlay = overlayRef.current
+    const g = geo.current
+    if (ringEl && g) {
+      const anim = spinAnimation(ringEl)
+      const stopped = g.theta0 + (g.align / C) * 360
+      if (anim) anim.currentTime = ((((stopped % 360) + 360) % 360) / 360) * SPIN_PERIOD_MS
+      ringEl.style.opacity = '1'
     }
-    requestAnimationFrame(tick)
-  }, [reduce, glyphs])
+    if (overlay) overlay.style.visibility = 'hidden'
+    geo.current = null
+    pos.current = 0
+    running.current = false
+  }, [])
+
+  /** Move the reel from where it is now to `to`, over `dur` ms. */
+  const tween = useCallback((to: number, dur: number, onDone: () => void, fromStart = false) => {
+    const g = geo.current
+    if (!g) return
+    cancelAnimationFrame(raf.current)
+    const from = pos.current
+    const t0 = performance.now()
+    const step = (now: number) => {
+      const t = now - t0
+      const u = clamp01(t / dur)
+      // a fresh start uses the speed-matched curve; anything else eases from where it is
+      const v = fromStart ? g.outAt(t) : from + (to - from) * easeInOutSoft(u)
+      pos.current = v
+      g.place(v)
+      if (u < 1) raf.current = requestAnimationFrame(step)
+      else onDone()
+    }
+    raf.current = requestAnimationFrame(step)
+  }, [])
+
+  /** Wind the line back into the ring (first N first), then hand back to the CSS spin. */
+  const windBack = useCallback(() => {
+    const g = geo.current
+    if (!g) return
+    window.clearTimeout(holdTimer.current)
+    const left = Math.max(0, pos.current - g.align)
+    tween(g.align, Math.max(250, BACK_MS * (left / g.feed)), finish)
+  }, [tween, finish])
+
+  /** Spin, then feed the letters out into a line. `auto` = the one-time play on page load. */
+  const unspool = useCallback(
+    (auto: boolean) => {
+      const ringEl = spinRef.current
+      const overlay = overlayRef.current
+      if (reduce || !ringEl || !overlay) return
+      window.clearTimeout(holdTimer.current)
+      let fresh = false
+      if (!geo.current) {
+        const g = setup()
+        if (!g) return
+        geo.current = g
+        pos.current = 0
+        running.current = true
+        fresh = true
+        g.place(0)
+        overlay.style.visibility = 'visible'
+        ringEl.style.opacity = '0'
+      }
+      const g = geo.current
+      const left = g.outDistance - pos.current
+      tween(
+        g.outDistance,
+        fresh ? OUT_MS : Math.max(250, OUT_MS * (left / g.outDistance)),
+        () => {
+          // On hover the line stays put until the pointer leaves. The load-time play reads, then winds back.
+          if (auto && !hovering.current) holdTimer.current = window.setTimeout(windBack, HOLD_MS)
+        },
+        fresh,
+      )
+    },
+    [reduce, setup, tween, windBack],
+  )
+
+  useEffect(
+    () => () => {
+      cancelAnimationFrame(raf.current)
+      window.clearTimeout(holdTimer.current)
+    },
+    [],
+  )
 
   // Once on load, everywhere (phones included).
   useEffect(() => {
     if (!glyphs || reduce) return
-    const id = window.setTimeout(play, 900)
+    const id = window.setTimeout(() => unspool(true), 900)
     return () => window.clearTimeout(id)
-  }, [glyphs, reduce, play])
+  }, [glyphs, reduce, unspool])
 
-  // Again on hover, only where hover exists.
-  const onHover = () => {
-    if (window.matchMedia('(hover: hover)').matches) play()
+  // On devices with a mouse: out while hovering, back in when the pointer leaves.
+  const canHover = () => window.matchMedia('(hover: hover)').matches
+  const onEnter = () => {
+    if (!canHover()) return
+    hovering.current = true
+    unspool(false)
+  }
+  const onLeave = () => {
+    if (!canHover()) return
+    hovering.current = false
+    windBack()
   }
 
   return (
@@ -305,7 +389,8 @@ export function Logo({ inverted = false, size = 84 }: LogoProps) {
       className="group relative grid shrink-0 place-items-center"
       style={{ width: size, height: size }}
       aria-label="Nikki — home"
-      onMouseEnter={onHover}
+      onMouseEnter={onEnter}
+      onMouseLeave={onLeave}
     >
       <svg
         ref={measureRef}

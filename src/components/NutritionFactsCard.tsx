@@ -1,7 +1,7 @@
 import { motion, useInView, useReducedMotion } from 'framer-motion'
 import { useRef, useState } from 'react'
 
-// A "Nutrition Facts" label about Nikki: a nod to the dietetics background.
+// A "Dev Facts" label about Nikki, styled as a parody of a food Nutrition Facts label.
 // Every line is a real fact; the % column is played straight as a label joke, not a statistic.
 
 type Row = {
@@ -14,12 +14,6 @@ type Row = {
 
 const ROWS: readonly Row[] = [
   {
-    label: 'Nutrition & dietetics',
-    value: 'B.S.',
-    sub: 'NYU, plus a private-practice internship',
-    note: 'Trained as a dietitian first, so I start with the person using the thing.',
-  },
-  {
     label: 'Custom web apps',
     value: '3 shipped',
     sub: 'RecipeLens · NutriGPT · Macro Calculator',
@@ -30,11 +24,6 @@ const ROWS: readonly Row[] = [
     label: 'Webflow websites',
     value: 'Design + build',
     note: 'Sites you can update yourself, no developer needed.',
-  },
-  {
-    label: 'Self-taught building',
-    value: '100%',
-    note: 'Learned by shipping real projects, one bug at a time.',
   },
   {
     label: 'Plain-language explanations',
@@ -77,7 +66,7 @@ export function NutritionFactsCard() {
       onMouseLeave={() => setNote(DEFAULT_NOTE)}
     >
       <h2 id="facts-heading" className="text-[2.35rem] font-bold leading-none tracking-[-0.02em] sm:text-[2.6rem]">
-        Nutrition Facts
+        Dev Facts
       </h2>
       <div className="mt-1.5 border-b-[10px] border-ink pb-1.5 text-[0.95rem]">
         <p className="flex justify-between">
@@ -93,7 +82,7 @@ export function NutritionFactsCard() {
       <div className="border-b-[5px] border-ink py-1">
         <p className="text-[0.75rem] font-bold">Amount per serving</p>
         <p className="flex items-baseline justify-between">
-          <span className="text-[1.9rem] font-bold leading-tight">Builder</span>
+          <span className="text-[1.9rem] font-bold leading-tight">Developer</span>
           <span className="text-[1.9rem] font-bold leading-tight">100%</span>
         </p>
       </div>
@@ -136,7 +125,7 @@ export function NutritionFactsCard() {
         <p aria-live="polite" className="min-h-[2.4em]">
           {note}
         </p>
-        <p className="mt-1.5 text-ink/70">*Percent Daily Values are based on a people-first diet.</p>
+        <p className="mt-1.5 text-ink/70">*Daily Values may vary depending on your project needs.</p>
       </div>
     </motion.section>
     </div>
