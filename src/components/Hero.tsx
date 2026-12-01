@@ -21,16 +21,18 @@ export function Hero() {
           </motion.p>
           <motion.h1
             variants={fadeUp}
-            className="mt-5 font-display text-[clamp(2.6rem,5.6vw,4.4rem)] !leading-[1.07] !tracking-[-0.03em] text-ink"
+            className="mt-5 font-display text-[clamp(2.3rem,4.6vw,3.75rem)] !leading-[1.12] !tracking-[-0.02em] text-balance text-ink"
           >
-            I turn ideas into websites and tools people come back to.
+            {/* non-breaking spaces keep "web apps" and "back to." from splitting across lines */}
+            I turn ideas into web{'\u00a0'}apps and websites people love to come back{'\u00a0'}to.
           </motion.h1>
           <motion.p
             variants={fadeUp}
-            className="mt-6 max-w-[34rem] font-sans text-[1.02rem] body-copy text-ink/80 sm:text-[1.1rem]"
+            className="mt-6 max-w-[36rem] text-pretty font-sans text-[1.02rem] body-copy text-ink/80 sm:text-[1.1rem]"
           >
-            From Webflow sites you can update yourself to custom web apps. My background in
-            nutrition taught me to start with the person, not the tech.
+            {/* two lines on wider screens; on phones it simply wraps */}
+            I design and build each one myself,
+            <br className="max-sm:hidden" /> driven by curiosity and a soft spot for the little details.
           </motion.p>
           <motion.div variants={fadeUp}>
             <a

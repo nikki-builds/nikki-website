@@ -127,11 +127,14 @@ export function ContactSayHi({ className = '', label = 'Say hi', triggerClassNam
               <button
                 ref={closeRef}
                 type="button"
-                className="grid size-11 shrink-0 place-items-center border border-ink bg-ink font-sans text-lg leading-none text-cream transition-colors hover:bg-cream hover:text-ink"
+                // A quiet icon button: small thin X, no fill. The tap area stays 44px for fingers.
+                className="-mt-2 -mr-2 grid size-11 shrink-0 place-items-center rounded-full text-ink/60 transition-colors hover:bg-ink/10 hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ink"
                 aria-label="Close"
                 onClick={close}
               >
-                ×
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
+                  <path d="M3 3l10 10M13 3L3 13" />
+                </svg>
               </button>
             </div>
 
