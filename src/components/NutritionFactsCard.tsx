@@ -9,6 +9,8 @@ type Row = {
   value: string
   note: string
   sub?: string
+  /** An indented "Includes …" line, like "Includes 10g Added Sugars" on a real label: part of the row above. */
+  includes?: { label: string; value: string }
   href?: string
 }
 
@@ -17,6 +19,7 @@ const ROWS: readonly Row[] = [
     label: 'Custom web apps',
     value: '3 shipped',
     sub: 'RecipeLens · NutriGPT · Macro Calculator',
+    includes: { label: 'AI features', value: '2 of 3' },
     note: 'All three are live. Click to see them below.',
     href: '#work',
   },
@@ -26,16 +29,16 @@ const ROWS: readonly Row[] = [
     note: 'Sites you can update yourself, no developer needed.',
   },
   {
-    label: 'Plain-language explanations',
+    label: 'Design to deploy',
     value: '100%',
-    note: 'No jargon in my emails. Promise.',
+    note: 'I plan, design, build and launch every project myself.',
   },
 ]
 
 const DEFAULT_NOTE = 'Hover a line to see what’s in it.'
 
 const rowClass =
-  'group/row flex w-full items-baseline justify-between gap-4 border-t border-ink py-2 text-left transition-colors duration-150 hover:bg-accent focus-visible:bg-accent focus-visible:outline-none'
+  'group/row block w-full border-t border-ink py-2 text-left transition-colors duration-150 hover:bg-accent focus-visible:bg-accent focus-visible:outline-none'
 
 export function NutritionFactsCard() {
   const reduce = Boolean(useReducedMotion())
@@ -93,15 +96,23 @@ export function NutritionFactsCard() {
         {ROWS.map((row) => {
           const content = (
             <>
-              <span className="min-w-0">
+              <span className="flex items-baseline justify-between gap-4">
                 <span className="font-bold">{row.label}</span>
-                {row.sub && (
-                  <span className="block pl-4 text-[0.8rem] text-ink/75 group-hover/row:text-ink">
-                    {row.sub}
-                  </span>
-                )}
+                <span className="shrink-0 font-bold">{row.value}</span>
               </span>
-              <span className="shrink-0 font-bold">{row.value}</span>
+              {row.sub && (
+                <span className="block pl-4 text-[0.8rem] text-ink/75 group-hover/row:text-ink">
+                  {row.sub}
+                </span>
+              )}
+              {row.includes && (
+                <span className="mt-0.5 flex items-baseline justify-between gap-4 pl-4 text-[0.86rem]">
+                  <span>
+                    Includes <span className="font-bold">{row.includes.label}</span>
+                  </span>
+                  <span className="shrink-0 font-bold">{row.includes.value}</span>
+                </span>
+              )}
             </>
           )
           const show = () => setNote(row.note)
@@ -122,7 +133,8 @@ export function NutritionFactsCard() {
       </ul>
 
       <div className="border-t-[10px] border-ink pt-2 text-[0.78rem] leading-snug">
-        <p aria-live="polite" className="min-h-[2.4em]">
+        {/* room for two lines, so a longer note never makes the card grow on hover */}
+        <p aria-live="polite" className="min-h-[2.75em]">
           {note}
         </p>
         <p className="mt-1.5 text-ink/70">*Daily Values may vary depending on your project needs.</p>

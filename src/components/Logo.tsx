@@ -363,13 +363,6 @@ export function Logo({ inverted = false, size = 84 }: LogoProps) {
     [],
   )
 
-  // Once on load, everywhere (phones included).
-  useEffect(() => {
-    if (!glyphs || reduce) return
-    const id = window.setTimeout(() => unspool(true), 900)
-    return () => window.clearTimeout(id)
-  }, [glyphs, reduce, unspool])
-
   // On devices with a mouse: out while hovering, back in when the pointer leaves.
   const canHover = () => window.matchMedia('(hover: hover)').matches
   const onEnter = () => {
