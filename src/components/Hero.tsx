@@ -21,18 +21,16 @@ export function Hero() {
           </motion.p>
           <motion.h1
             variants={fadeUp}
-            className="mt-5 font-display text-[clamp(2.3rem,4.6vw,3.75rem)] !leading-[1.12] !tracking-[-0.02em] text-balance text-ink"
+            className="mt-5 font-display text-[clamp(2.4rem,5vw,64px)] !leading-[1.12] !tracking-[-0.03em] text-balance text-ink"
           >
             {/* non-breaking spaces keep "web apps" and "back to." from splitting across lines */}
             I turn ideas into web{'\u00a0'}apps and websites people love to come back{'\u00a0'}to.
           </motion.h1>
           <motion.p
             variants={fadeUp}
-            className="mt-6 max-w-[36rem] text-pretty font-sans text-[1.02rem] body-copy text-ink/80 sm:text-[1.1rem]"
+            className="mt-6 max-w-[36rem] text-pretty font-sans text-[18px] font-normal leading-[1.6] tracking-[-0.01em] text-ink/80"
           >
-            {/* two lines on wider screens; on phones it simply wraps */}
-            I design and build each one myself,
-            <br className="max-sm:hidden" /> driven by curiosity and a soft spot for the little details.
+            I do the design, the build, and all the obsessing over details.
           </motion.p>
           <motion.div variants={fadeUp}>
             <a
