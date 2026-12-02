@@ -168,3 +168,29 @@ export const SOCIAL = [
   { label: 'LinkedIn', href: 'https://www.linkedin.com/in/nikki-nayeon-kim-8ab53435b/' },
   { label: 'Résumé (PDF)', href: '/resume.pdf' },
 ] as const
+
+// About: photos that flip by like a GIF. Square, 800×800, in public/about.
+export type OffTheClockPhoto = { src: string; alt: string }
+
+export const OFF_THE_CLOCK: readonly OffTheClockPhoto[] = [
+  {
+    src: '/about/about-stadium.webp',
+    alt: 'Nikki in a Yankees cap and T-shirt at Yankee Stadium at night',
+  },
+  {
+    src: '/about/about-cabin.webp',
+    alt: 'Nikki on a bed in a wooden cabin with her dog Namu, a window full of trees behind them',
+  },
+  {
+    src: '/about/about-park.webp',
+    alt: 'Nikki reading WIRED in Central Park with Namu tucked into her jacket',
+  },
+  {
+    src: '/about/about-hudson.webp',
+    alt: 'Nikki holding Namu by the Hudson River on a sunny day',
+  },
+  {
+    src: '/about/about-fruit.webp',
+    alt: 'A plate of sliced nectarines fanned around a pile of blueberries',
+  },
+]

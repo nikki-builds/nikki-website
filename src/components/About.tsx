@@ -1,6 +1,6 @@
 import { motion, useReducedMotion } from 'framer-motion'
 import { fadeEase, fadeUp, inViewOnce, staggerContainer } from '../lib/motion'
-import { FunFacts } from './FunFacts'
+import { OffTheClock } from './OffTheClock'
 
 const aboutReveal = staggerContainer(0.12, 0.04)
 
@@ -16,11 +16,13 @@ export function About() {
             initial={reduce ? 'show' : 'hidden'}
             whileInView="show"
             viewport={inViewOnce}
+            // On desktop the block is as wide as the heading, so the text and photo end where it ends.
+            className="lg:w-fit"
           >
             <motion.h2
               id="about-heading"
               variants={fadeUp}
-              className="font-display text-[clamp(2.6rem,7vw,5.6rem)] !leading-[1.18] !tracking-[0.02em]"
+              className="font-display text-[clamp(2.4rem,5vw,64px)] !leading-[1.15] !tracking-[-0.02em]"
             >
               <span className="relative inline-block whitespace-nowrap px-[0.12em] py-[0.12em] text-ink">
                 <motion.span
@@ -33,12 +35,18 @@ export function About() {
                   style={{ originX: 0, originY: 0.5 }}
                 />
                 <span className="relative">Web developer</span>
-              </span>{' '}
-              &amp; designer with a nutrition background.
+              </span>
+              {/* On phones "&" starts the next line instead of hanging at the end of the first. */}
+              <br className="md:hidden" />{' '}
+              &amp; designer{' '}
+              {/* From md up, break so the longer half sits underneath: a wider base looks steadier. */}
+              <br className="hidden md:inline" />
+              with a nutrition background.
             </motion.h2>
 
+            <div className="mt-10 grid gap-14 lg:w-0 lg:min-w-full lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:items-start lg:gap-x-16">
             {/* What I build comes first; the nutrition story is the shorter second paragraph. */}
-            <motion.div variants={fadeUp} className="mt-10 max-w-[38rem] font-sans text-ink">
+            <motion.div variants={fadeUp} className="max-w-[38rem] font-sans text-ink">
               <p className="text-[1.05rem] body-copy sm:text-[1.1rem]">
                 I design and build custom web apps with React, Node and AI, and Webflow
                 websites people can update on their own. I take every project from first
@@ -53,9 +61,11 @@ export function About() {
               </p>
             </motion.div>
 
-            <motion.div variants={fadeUp} className="mt-14 border-t border-ink/15 pt-8">
-              <FunFacts />
+            <motion.div variants={fadeUp}>
+              <h3 className="sr-only">Off the clock</h3>
+              <OffTheClock />
             </motion.div>
+            </div>
           </motion.div>
         </div>
       </div>
