@@ -21,7 +21,7 @@ export function Hero() {
           </motion.p>
           <motion.h1
             variants={fadeUp}
-            className="mt-5 font-display text-[clamp(2.4rem,5vw,64px)] !leading-[1.12] !tracking-[-0.03em] text-balance text-ink"
+            className="mt-5 font-display text-[clamp(2.4rem,5vw,64px)] !leading-[1.12] !tracking-[-0.03em] text-pretty md:text-balance text-ink"
           >
             {/* non-breaking spaces keep "web apps" and "back to." from splitting across lines */}
             I turn ideas into web{'\u00a0'}apps and websites people love to come back{'\u00a0'}to.
