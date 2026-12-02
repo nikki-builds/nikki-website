@@ -16,9 +16,10 @@ export function About() {
             initial={reduce ? 'show' : 'hidden'}
             whileInView="show"
             viewport={inViewOnce}
-            // On desktop the block is as wide as the heading, so the text and photo end where it ends.
-            className="lg:w-fit"
+            // Desktop: heading and text on the left, the photo beside them on the right, tops lined up.
+            className="lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-x-16"
           >
+            <div>
             <motion.h2
               id="about-heading"
               variants={fadeUp}
@@ -36,17 +37,16 @@ export function About() {
                 />
                 <span className="relative">Web developer</span>
               </span>
-              {/* On phones "&" starts the next line instead of hanging at the end of the first. */}
-              <br className="md:hidden" />{' '}
+              {/* On phones and in the narrower desktop column, "&" starts the next line instead of hanging. */}
+              <br className="md:hidden lg:inline" />{' '}
               &amp; designer{' '}
               {/* From md up, break so the longer half sits underneath: a wider base looks steadier. */}
-              <br className="hidden md:inline" />
+              <br className="hidden md:inline lg:hidden" />
               with a nutrition background.
             </motion.h2>
 
-            <div className="mt-10 grid gap-14 lg:w-0 lg:min-w-full lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:items-start lg:gap-x-16">
             {/* What I build comes first; the nutrition story is the shorter second paragraph. */}
-            <motion.div variants={fadeUp} className="max-w-[38rem] font-sans text-ink">
+            <motion.div variants={fadeUp} className="mt-10 max-w-[38rem] font-sans text-ink">
               <p className="text-[1.05rem] body-copy sm:text-[1.1rem]">
                 I design and build custom web apps with React, Node and AI, and Webflow
                 websites people can update on their own. I take every project from first
@@ -60,12 +60,12 @@ export function About() {
                 That&apos;s a big reason I build sites people can run without me.
               </p>
             </motion.div>
+            </div>
 
-            <motion.div variants={fadeUp}>
+            <motion.div variants={fadeUp} className="mt-14 lg:mt-0">
               <h3 className="sr-only">Off the clock</h3>
               <OffTheClock />
             </motion.div>
-            </div>
           </motion.div>
         </div>
       </div>

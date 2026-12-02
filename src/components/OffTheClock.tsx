@@ -26,7 +26,7 @@ export function OffTheClock() {
   return (
     <figure
       ref={ref}
-      className="w-full max-w-[320px] lg:max-w-none"
+      className="w-full max-w-[320px]"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
