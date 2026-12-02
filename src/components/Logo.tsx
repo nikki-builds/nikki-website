@@ -40,7 +40,10 @@ function measureRingLayout(svg: SVGSVGElement): RingLayout | null {
   const circumference = path.getTotalLength()
   const textLengths = RING_LABELS.map((label) => {
     const node = svg.querySelector<SVGTextElement>(`[data-measure-text="${label}"]`)
-    return node?.getComputedTextLength() ?? 0
+    // measured without letter spacing, which is added here: Safari leaves it out of the measurement
+    // but still draws it, so the dots landed right after the last letter, like a period
+    const length = node?.getComputedTextLength() ?? 0
+    return length > 0 ? length + LETTER_SPACING * label.length : 0
   })
 
   if (textLengths.some((length) => length <= 0)) return null
@@ -113,7 +116,7 @@ function measureGlyphs(svg: SVGSVGElement, layout: RingLayout): Glyph[] | null {
     if (!node || offset === undefined) return null
     let before = 0
     for (let i = 0; i < label.length; i += 1) {
-      const w = node.getSubStringLength(i, 1)
+      const w = node.getSubStringLength(i, 1) + LETTER_SPACING
       glyphs.push({ ch: label[i], dot: false, arc: offset + before + w / 2, fades: false })
       before += w
     }
@@ -403,7 +406,7 @@ export function Logo({ inverted = false, size = 84 }: LogoProps) {
       >
         <path data-measure-path d={RING_PATH} />
         {RING_LABELS.map((label) => (
-          <text key={label} {...ringTextStyle}>
+          <text key={label} {...ringTextStyle} letterSpacing={0}>
             <tspan data-measure-text={label}>{label}</tspan>
           </text>
         ))}
