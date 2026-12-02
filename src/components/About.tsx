@@ -40,15 +40,16 @@ export function About() {
             {/* What I build comes first; the nutrition story is the shorter second paragraph. */}
             <motion.div variants={fadeUp} className="mt-10 max-w-[38rem] font-sans text-ink">
               <p className="text-[1.05rem] body-copy sm:text-[1.1rem]">
-                I design and build websites and web apps: Webflow sites people can update
-                themselves, and custom tools built with React, Node and AI. I take every
-                project from first sketch to launch on my own.
+                I design and build custom web apps with React, Node and AI, and Webflow
+                websites people can update on their own. I take every project from first
+                sketch to launch myself.
               </p>
               <p className="mt-5 text-[1rem] body-copy text-ink/80">
-                Before this, I studied nutrition. During my time with a private practice
-                dietitian, a broken website and clients&apos; scattered notes showed me how
-                much the right tool matters. That&apos;s still how I work: start with the
-                person, then build what they actually need.
+                Before this, I studied nutrition at NYU. Later I worked with a private practice
+                dietitian and posted articles to her website. The formatting kept breaking. The
+                spacing was different on every post and the headings never lined up. It was hard
+                to fix even for me, and I knew most people wouldn&apos;t know where to start.
+                That&apos;s a big reason I build sites people can run without me.
               </p>
             </motion.div>
 
