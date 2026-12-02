@@ -12,6 +12,9 @@ const RING_PATH =
 const FONT_SIZE = 8.4
 const LETTER_SPACING = 2.4
 const DOT_RADIUS = 1.15
+// The letters sit on the ring with their feet on it, so a dot on the ring itself reads as a period.
+// Moving it out by about half the capital height puts it level with the middle of the letters.
+const DOT_LIFT = 2.9
 
 type RingLayout = {
   texts: { content: string; offset: number }[]
@@ -58,7 +61,10 @@ function measureRingLayout(svg: SVGSVGElement): RingLayout | null {
     texts.push({ content: RING_LABELS[index], offset: cursor })
     cursor += textLengths[index] + gap
 
-    dots.push(pointOnRing(path, cursor + dotArc / 2))
+    const p = pointOnRing(path, cursor + dotArc / 2)
+    const r = Math.hypot(p.x - 50, p.y - 50)
+    const out = (r + DOT_LIFT) / r
+    dots.push({ x: 50 + (p.x - 50) * out, y: 50 + (p.y - 50) * out })
     cursor += dotArc + gap
   }
 
@@ -254,9 +260,13 @@ export function Logo({ inverted = false, size = 84 }: LogoProps) {
         const pt = pointAt(travelled < align || q < C ? modC(q) : q)
         const grow = 1 + (stretch - 1) * smooth(clamp01(pt.beyond / 18))
         if (g.dot) {
-          // on the line, lift the dot to the middle of the capitals (on the ring it sits on the baseline)
-          const lift = 2.9 * grow * smooth(clamp01(pt.beyond / 18))
-          el.setAttribute('transform', `translate(${pt.x} ${pt.y - lift}) scale(${grow})`)
+          // keep the dot level with the middle of the capitals: outward on the ring, upward on the line
+          const lift = DOT_LIFT * grow
+          const rad = (pt.a * Math.PI) / 180
+          el.setAttribute(
+            'transform',
+            `translate(${pt.x + lift * Math.sin(rad)} ${pt.y - lift * Math.cos(rad)}) scale(${grow})`,
+          )
           if (g.fades) el.setAttribute('opacity', String(1 - clamp01(pt.beyond / 14)))
         } else {
           el.setAttribute('transform', `translate(${pt.x} ${pt.y}) rotate(${pt.a}) scale(${grow})`)
