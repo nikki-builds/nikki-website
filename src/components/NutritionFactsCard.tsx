@@ -21,7 +21,7 @@ const ROWS: readonly Row[] = [
     value: '3 shipped',
     sub: 'RecipeLens · NutriGPT · Macro Calculator',
     includes: { label: 'AI features', value: '2 of 3' },
-    note: 'All three are live. Click to see them below.',
+    note: 'All three are live. {Click} to see them below.',
     href: '#work',
   },
   {
@@ -36,14 +36,27 @@ const ROWS: readonly Row[] = [
   },
 ]
 
-const DEFAULT_NOTE = 'Hover a line to see what’s in it.'
+// {Hover} and {Click} become "Tap" on touch screens, which have no hover.
+const DEFAULT_NOTE = '{Hover} a line to see what’s in it.'
+
+function forDevice(text: string, canHover: boolean) {
+  return text
+    .replace('{Hover}', canHover ? 'Hover' : 'Tap')
+    .replace('{Click}', canHover ? 'Click' : 'Tap')
+}
 
 const rowClass =
   'group/row block w-full border-t border-ink py-2 text-left transition-colors duration-150 hover:bg-accent focus-visible:bg-accent focus-visible:outline-none'
 
 export function NutritionFactsCard() {
   const reduce = Boolean(useReducedMotion())
-  const [note, setNote] = useState(DEFAULT_NOTE)
+  // The line whose note is showing. It also gets the yellow fill, so a tap on a phone shows which line it was.
+  const [active, setActive] = useState<string | null>(null)
+  const [canHover] = useState(
+    () => typeof window === 'undefined' || window.matchMedia('(hover: hover)').matches,
+  )
+  const activeRow = ROWS.find((r) => r.label === active)
+  const note = forDevice(activeRow ? activeRow.note : DEFAULT_NOTE, canHover)
   // Watch a still wrapper, not the card itself: the card starts moved up off its spot.
   const ref = useRef<HTMLDivElement>(null)
   // On a desktop the label is on screen right away; on a phone it waits until it is scrolled into view.
@@ -80,7 +93,7 @@ export function NutritionFactsCard() {
       animate={reduce || inView ? shown : undefined}
       transition={transition}
       className="mx-auto w-full max-w-[420px] origin-bottom border-[2px] border-ink bg-white px-4 pt-3 pb-4 font-sans text-ink lg:mx-0 lg:ml-auto"
-      onMouseLeave={() => setNote(DEFAULT_NOTE)}
+      onMouseLeave={() => setActive(null)}
     >
       <h2 id="facts-heading" className="text-[2.35rem] font-bold leading-none tracking-[-0.02em] sm:text-[2.6rem]">
         Dev Facts
@@ -129,15 +142,16 @@ export function NutritionFactsCard() {
               )}
             </>
           )
-          const show = () => setNote(row.note)
+          const show = () => setActive(row.label)
+          const cls = row.label === active ? `${rowClass} bg-accent` : rowClass
           return (
             <li key={row.label} className="text-[0.92rem]">
               {row.href ? (
-                <a href={row.href} className={rowClass} onMouseEnter={show} onFocus={show}>
+                <a href={row.href} className={cls} onMouseEnter={show} onFocus={show}>
                   {content}
                 </a>
               ) : (
-                <div className={rowClass} onMouseEnter={show}>
+                <div className={cls} onMouseEnter={show} onClick={show}>
                   {content}
                 </div>
               )}
