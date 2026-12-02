@@ -1,5 +1,6 @@
 import { motion, useInView, useReducedMotion } from 'framer-motion'
 import { useRef, useState } from 'react'
+import { fadeEase } from '../lib/motion'
 
 // A "Dev Facts" label about Nikki, styled as a parody of a food Nutrition Facts label.
 // Every line is a real fact; the % column is played straight as a label joke, not a statistic.
@@ -47,24 +48,37 @@ export function NutritionFactsCard() {
   const ref = useRef<HTMLDivElement>(null)
   // On a desktop the label is on screen right away; on a phone it waits until it is scrolled into view.
   const inView = useInView(ref, { once: true, amount: 0.35 })
+  // Below lg the label sits under the headline and shows up mid-scroll, where a big drop fights the
+  // scroll. There it rises in like the rest of the page; the drop is kept for the side-by-side layout.
+  const [stacked] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches,
+  )
+
+  const initial = reduce
+    ? false
+    : stacked
+      ? { y: 20, opacity: 0 }
+      : { y: -280, rotate: -9, scale: 1.06, opacity: 0 }
+  const shown = stacked ? { y: 0, opacity: 1 } : { y: 0, rotate: 0, scale: 1, opacity: 1 }
+  const transition = reduce
+    ? { duration: 0 }
+    : stacked
+      ? { duration: 0.48, ease: fadeEase }
+      : {
+          y: { type: 'spring' as const, stiffness: 520, damping: 24, mass: 1.1, delay: 0.45 },
+          rotate: { type: 'spring' as const, stiffness: 420, damping: 30, delay: 0.45 },
+          scale: { type: 'spring' as const, stiffness: 520, damping: 28, delay: 0.45 },
+          opacity: { duration: 0.12, delay: 0.45 },
+        }
 
   return (
     <div ref={ref}>
     <motion.section
       aria-labelledby="facts-heading"
-      // Drops in tilted, pounds flat onto the page, ends straight.
-      initial={reduce ? false : { y: -280, rotate: -9, scale: 1.06, opacity: 0 }}
-      animate={reduce || inView ? { y: 0, rotate: 0, scale: 1, opacity: 1 } : undefined}
-      transition={
-        reduce
-          ? { duration: 0 }
-          : {
-              y: { type: 'spring', stiffness: 520, damping: 24, mass: 1.1, delay: 0.45 },
-              rotate: { type: 'spring', stiffness: 420, damping: 30, delay: 0.45 },
-              scale: { type: 'spring', stiffness: 520, damping: 28, delay: 0.45 },
-              opacity: { duration: 0.12, delay: 0.45 },
-            }
-      }
+      // Side by side: drops in tilted, pounds flat onto the page, ends straight. Stacked: rises in.
+      initial={initial}
+      animate={reduce || inView ? shown : undefined}
+      transition={transition}
       className="mx-auto w-full max-w-[420px] origin-bottom border-[2px] border-ink bg-white px-4 pt-3 pb-4 font-sans text-ink lg:mx-0 lg:ml-auto"
       onMouseLeave={() => setNote(DEFAULT_NOTE)}
     >
