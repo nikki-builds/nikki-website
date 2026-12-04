@@ -62,28 +62,13 @@ export function NutritionFactsCard() {
   // On a desktop the label is on screen right away; on a phone it waits until it is scrolled into view.
   const inView = useInView(ref, { once: true, amount: 0.35 })
 
-  // Phones can't hover, and the small hint at the bottom was easy to miss. So once, when the label
-  // comes into view, it shows a tap: the first line fills yellow and its note appears. Then it lets
-  // go and the hint gets a yellow highlight that stays.
-  const touched = useRef(false)
+  // Phones can't hover, and the small hint at the bottom was easy to miss. When the label comes
+  // into view, the hint gets a yellow highlight (drawn in once the label has settled) that stays.
   const [hintLit, setHintLit] = useState(false)
   useEffect(() => {
     if (canHover || !inView) return
-    if (reduce) {
-      setHintLit(true)
-      return
-    }
-    const press = window.setTimeout(() => {
-      if (!touched.current) setActive(ROWS[0].label)
-    }, 1100)
-    const release = window.setTimeout(() => {
-      if (!touched.current) setActive(null)
-      setHintLit(true)
-    }, 3300)
-    return () => {
-      window.clearTimeout(press)
-      window.clearTimeout(release)
-    }
+    const id = window.setTimeout(() => setHintLit(true), reduce ? 0 : 900)
+    return () => window.clearTimeout(id)
   }, [canHover, inView, reduce])
   // Below lg the label sits under the headline and shows up mid-scroll, where a big drop fights the
   // scroll. There it rises in like the rest of the page; the drop is kept for the side-by-side layout.
@@ -166,10 +151,7 @@ export function NutritionFactsCard() {
               )}
             </>
           )
-          const show = () => {
-            touched.current = true
-            setActive(row.label)
-          }
+          const show = () => setActive(row.label)
           const cls = row.label === active ? `${rowClass} bg-accent` : rowClass
           return (
             <li key={row.label} className="text-[0.92rem]">
