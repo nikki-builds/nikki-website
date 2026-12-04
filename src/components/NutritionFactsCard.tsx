@@ -1,5 +1,5 @@
 import { motion, useInView, useReducedMotion } from 'framer-motion'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { fadeEase } from '../lib/motion'
 
 // A "Dev Facts" label about Nikki, styled as a parody of a food Nutrition Facts label.
@@ -61,6 +61,30 @@ export function NutritionFactsCard() {
   const ref = useRef<HTMLDivElement>(null)
   // On a desktop the label is on screen right away; on a phone it waits until it is scrolled into view.
   const inView = useInView(ref, { once: true, amount: 0.35 })
+
+  // Phones can't hover, and the small hint at the bottom was easy to miss. So once, when the label
+  // comes into view, it shows a tap: the first line fills yellow and its note appears. Then it lets
+  // go and the hint gets a yellow highlight that stays.
+  const touched = useRef(false)
+  const [hintLit, setHintLit] = useState(false)
+  useEffect(() => {
+    if (canHover || !inView) return
+    if (reduce) {
+      setHintLit(true)
+      return
+    }
+    const press = window.setTimeout(() => {
+      if (!touched.current) setActive(ROWS[0].label)
+    }, 1100)
+    const release = window.setTimeout(() => {
+      if (!touched.current) setActive(null)
+      setHintLit(true)
+    }, 3300)
+    return () => {
+      window.clearTimeout(press)
+      window.clearTimeout(release)
+    }
+  }, [canHover, inView, reduce])
   // Below lg the label sits under the headline and shows up mid-scroll, where a big drop fights the
   // scroll. There it rises in like the rest of the page; the drop is kept for the side-by-side layout.
   const [stacked] = useState(
@@ -142,7 +166,10 @@ export function NutritionFactsCard() {
               )}
             </>
           )
-          const show = () => setActive(row.label)
+          const show = () => {
+            touched.current = true
+            setActive(row.label)
+          }
           const cls = row.label === active ? `${rowClass} bg-accent` : rowClass
           return (
             <li key={row.label} className="text-[0.92rem]">
@@ -163,7 +190,21 @@ export function NutritionFactsCard() {
       <div className="border-t-[10px] border-ink pt-2 text-[0.78rem] leading-snug">
         {/* room for two lines, so a longer note never makes the card grow on hover */}
         <p aria-live="polite" className="min-h-[2.75em]">
-          {note}
+          {!activeRow && hintLit ? (
+            <span className="relative inline-block px-1 py-px">
+              <motion.span
+                aria-hidden
+                className="absolute inset-0 bg-accent"
+                initial={reduce ? { scaleX: 1 } : { scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{ duration: 0.6, ease: fadeEase }}
+                style={{ originX: 0 }}
+              />
+              <span className="relative font-bold">{note}</span>
+            </span>
+          ) : (
+            note
+          )}
         </p>
         <p className="mt-1.5 text-ink/70">*Daily Values may vary depending on your project needs.</p>
       </div>
