@@ -182,7 +182,7 @@ export function NutritionFactsCard() {
                 transition={{ duration: 0.6, ease: fadeEase }}
                 style={{ originX: 0 }}
               />
-              <span className="relative font-bold">{note}</span>
+              <span className="relative">{note}</span>
             </span>
           ) : (
             note
