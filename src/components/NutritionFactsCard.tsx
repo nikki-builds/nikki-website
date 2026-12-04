@@ -62,19 +62,25 @@ export function NutritionFactsCard() {
   // On a desktop the label is on screen right away; on a phone it waits until it is scrolled into view.
   const inView = useInView(ref, { once: true, amount: 0.35 })
 
-  // Phones can't hover, and the small hint at the bottom was easy to miss. When the label comes
-  // into view, the hint gets a yellow highlight (drawn in once the label has settled) that stays.
-  const [hintLit, setHintLit] = useState(false)
-  useEffect(() => {
-    if (canHover || !inView) return
-    const id = window.setTimeout(() => setHintLit(true), reduce ? 0 : 900)
-    return () => window.clearTimeout(id)
-  }, [canHover, inView, reduce])
   // Below lg the label sits under the headline and shows up mid-scroll, where a big drop fights the
   // scroll. There it rises in like the rest of the page; the drop is kept for the side-by-side layout.
   const [stacked] = useState(
     () => typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches,
   )
+
+  // The small hint at the bottom was easy to miss, so the note line gets a yellow highlight that
+  // stays, for the hint and for each line's note alike (yellow line above, yellow note below, so the
+  // two read as a pair). It is drawn in only the first time; after that it is simply there.
+  // Desktop: drawn when the mouse comes onto the label, so nothing moves beside the headline while
+  // it is being read. Touch screens: drawn once the label has risen into view, which is after the
+  // headline above it has been read anyway.
+  const [hintLit, setHintLit] = useState(false)
+  const hintDrawn = useRef(false)
+  useEffect(() => {
+    if (canHover || !inView) return
+    const id = window.setTimeout(() => setHintLit(true), reduce ? 0 : 900)
+    return () => window.clearTimeout(id)
+  }, [canHover, inView, reduce])
 
   const initial = reduce
     ? false
@@ -102,6 +108,7 @@ export function NutritionFactsCard() {
       animate={reduce || inView ? shown : undefined}
       transition={transition}
       className="mx-auto w-full max-w-[420px] origin-bottom border-[2px] border-ink bg-white px-4 pt-3 pb-4 font-sans text-ink lg:mx-0 lg:ml-auto"
+      onMouseEnter={() => setHintLit(true)}
       onMouseLeave={() => setActive(null)}
     >
       <h2 id="facts-heading" className="text-[2.35rem] font-bold leading-none tracking-[-0.02em] sm:text-[2.6rem]">
@@ -172,14 +179,17 @@ export function NutritionFactsCard() {
       <div className="border-t-[10px] border-ink pt-2 text-[0.78rem] leading-snug">
         {/* room for two lines, so a longer note never makes the card grow on hover */}
         <p aria-live="polite" className="min-h-[2.75em]">
-          {!activeRow && hintLit ? (
+          {hintLit ? (
             <span className="relative inline-block px-1 py-px">
               <motion.span
                 aria-hidden
                 className="absolute inset-0 bg-accent"
-                initial={reduce ? { scaleX: 1 } : { scaleX: 0 }}
+                initial={reduce || hintDrawn.current ? { scaleX: 1 } : { scaleX: 0 }}
                 animate={{ scaleX: 1 }}
                 transition={{ duration: 0.6, ease: fadeEase }}
+                onAnimationComplete={() => {
+                  hintDrawn.current = true
+                }}
                 style={{ originX: 0 }}
               />
               <span className="relative">{note}</span>
