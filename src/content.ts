@@ -128,41 +128,6 @@ export const SKILL_COLUMNS: readonly SkillColumn[] = [
   },
 ]
 
-export type FunFact = {
-  text: string
-  emoji: string
-  rotate: number
-  nudgeX: number
-  nudgeY: number
-}
-
-export const FUN_FACTS: readonly FunFact[] = [
-  { text: 'I love cuddling with my dog, Namu', emoji: '🐕', rotate: -2.5, nudgeX: 0, nudgeY: 2 },
-  {
-    text: "You'd most likely find me at a movie theater on weekends",
-    emoji: '🎬',
-    rotate: 2.8,
-    nudgeX: 6,
-    nudgeY: -2,
-  },
-  { text: 'Baseball fan — the serious kind', emoji: '⚾', rotate: -1.8, nudgeX: -4, nudgeY: 1 },
-  {
-    text: 'Watermelon and peaches can genuinely turn my whole day around',
-    emoji: '🍉',
-    rotate: 3,
-    nudgeX: 3,
-    nudgeY: -3,
-  },
-  {
-    text: 'Trypophobia is real, and it terrifies me more than any horror movie',
-    emoji: '😨',
-    rotate: -2.2,
-    nudgeX: -2,
-    nudgeY: 2,
-  },
-  { text: 'Fast walker, happy life', emoji: '🚶', rotate: 1.6, nudgeX: 5, nudgeY: -1 },
-]
-
 export const SOCIAL = [
   { label: 'GitHub', href: 'https://github.com/nikki-builds' },
   { label: 'LinkedIn', href: 'https://www.linkedin.com/in/nikki-nayeon-kim-8ab53435b/' },
@@ -194,3 +159,4 @@ export const OFF_THE_CLOCK: readonly OffTheClockPhoto[] = [
     alt: 'A plate of sliced nectarines fanned around a pile of blueberries',
   },
 ]
+

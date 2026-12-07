@@ -1,6 +1,6 @@
 import { motion, useReducedMotion } from 'framer-motion'
 import { fadeEase, fadeUp, staggerContainer } from '../lib/motion'
-import { NutritionFactsCard } from './NutritionFactsCard'
+import { DevFactsCard } from './DevFactsCard'
 
 const heroText = staggerContainer(0.1, 0.06)
 
@@ -47,7 +47,7 @@ export function Hero() {
           animate={{ opacity: 1 }}
           transition={{ duration: 0.6, ease: fadeEase, delay: 0.1 }}
         >
-          <NutritionFactsCard />
+          <DevFactsCard />
         </motion.div>
       </div>
     </section>

@@ -48,7 +48,7 @@ function forDevice(text: string, canHover: boolean) {
 const rowClass =
   'group/row block w-full border-t border-ink py-2 text-left transition-colors duration-150 hover:bg-accent focus-visible:bg-accent focus-visible:outline-none'
 
-export function NutritionFactsCard() {
+export function DevFactsCard() {
   const reduce = Boolean(useReducedMotion())
   // The line whose note is showing. It also gets the yellow fill, so a tap on a phone shows which line it was.
   const [active, setActive] = useState<string | null>(null)
