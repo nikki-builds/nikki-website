@@ -4,7 +4,7 @@ import { OFF_THE_CLOCK } from '../content'
 
 // Photos flip by like a GIF (a hard cut, no fade). No frame and no captions: the photos say it.
 // Real <img>s instead of a .gif: a GIF squeezes photos to 256 colours and weighs megabytes.
-const FRAME_MS = 1300
+const FRAME_MS = 1000
 
 export function OffTheClock() {
   const reduce = Boolean(useReducedMotion())

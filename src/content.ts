@@ -155,10 +155,6 @@ export const OFF_THE_CLOCK: readonly OffTheClockPhoto[] = [
     alt: 'Nikki reading WIRED in Central Park with Namu tucked into her jacket',
   },
   {
-    src: '/about/about-hudson.webp',
-    alt: 'Nikki holding Namu by the Hudson River on a sunny day',
-  },
-  {
     src: '/about/about-fruit.webp',
     alt: 'A plate of sliced nectarines fanned around a pile of blueberries',
   },
