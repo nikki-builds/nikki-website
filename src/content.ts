@@ -147,6 +147,10 @@ export const OFF_THE_CLOCK: readonly OffTheClockPhoto[] = [
     alt: 'Nikki on a bed in a wooden cabin with her dog Namu, a window full of trees behind them',
   },
   {
+    src: '/about/about-amc.webp',
+    alt: 'The AMC Empire 25 marquee in Times Square, lit up in red neon',
+  },
+  {
     src: '/about/about-park.webp',
     alt: 'Nikki reading WIRED in Central Park with Namu tucked into her jacket',
   },
