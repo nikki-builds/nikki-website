@@ -6,7 +6,7 @@ import { OFF_THE_CLOCK } from '../content'
 // Real <img>s instead of a .gif: a GIF squeezes photos to 256 colours and weighs megabytes.
 const FRAME_MS = 1000
 
-export function OffTheClock() {
+export function OffTheClock({ label }: { label?: string }) {
   const reduce = Boolean(useReducedMotion())
   const ref = useRef<HTMLElement>(null)
   const inView = useInView(ref, { amount: 0.4 })
@@ -26,7 +26,7 @@ export function OffTheClock() {
   return (
     <figure
       ref={ref}
-      className="mx-auto w-full max-w-[320px] lg:mx-0"
+      className="mx-auto w-full max-w-[320px] lg:mx-0 lg:max-w-none"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
@@ -52,6 +52,11 @@ export function OffTheClock() {
           />
         ))}
       </button>
+      {label && (
+        <figcaption className="mt-3 font-sans text-[0.75rem] font-semibold tracking-[0.14em] text-ink/60 uppercase">
+          {label}
+        </figcaption>
+      )}
     </figure>
   )
 }

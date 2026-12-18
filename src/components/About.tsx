@@ -1,4 +1,5 @@
 import { motion, useReducedMotion } from 'framer-motion'
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { fadeEase, fadeUp, inViewOnce, staggerContainer } from '../lib/motion'
 import { OffTheClock } from './OffTheClock'
 
@@ -6,6 +7,19 @@ const aboutReveal = staggerContainer(0.12, 0.04)
 
 export function About() {
   const reduce = Boolean(useReducedMotion())
+  // On desktop the photo is as tall as the heading beside it (and square), so the two sit side by
+  // side as one row. Measured, so it stays right whatever the font and screen width.
+  const headingRef = useRef<HTMLHeadingElement>(null)
+  const [headingHeight, setHeadingHeight] = useState<number | null>(null)
+  useLayoutEffect(() => {
+    const el = headingRef.current
+    if (!el) return
+    const update = () => setHeadingHeight(Math.round(el.getBoundingClientRect().height))
+    update()
+    const ro = new ResizeObserver(update)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
 
   return (
     <section id="about" className="bg-cream text-ink" aria-labelledby="about-heading">
@@ -16,11 +30,16 @@ export function About() {
             initial={reduce ? 'show' : 'hidden'}
             whileInView="show"
             viewport={inViewOnce}
-            // Desktop: heading and text on the left, the photo beside them on the right, tops lined up.
-            className="lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-x-16"
+            // Desktop: heading and text on the left, the photo beside the heading on the right,
+            // the same height as the heading.
+            className="lg:grid lg:grid-cols-[minmax(0,1fr)_var(--heading-h,320px)] lg:items-start lg:gap-x-16"
+            style={
+              headingHeight ? ({ '--heading-h': `${headingHeight}px` } as CSSProperties) : undefined
+            }
           >
             <div>
             <motion.h2
+              ref={headingRef}
               id="about-heading"
               variants={fadeUp}
               className="font-display text-[clamp(2.4rem,5vw,64px)] !leading-[1.15] !tracking-[-0.02em]"
@@ -62,9 +81,8 @@ export function About() {
             </motion.div>
             </div>
 
-            <motion.div variants={fadeUp} className="mt-14 lg:mt-0">
-              <h3 className="sr-only">Off the clock</h3>
-              <OffTheClock />
+            <motion.div variants={fadeUp} className="mt-14 lg:mt-[calc(var(--heading-h,0px)+2.5rem)]">
+              <OffTheClock label="Off the clock" />
             </motion.div>
           </motion.div>
         </div>
